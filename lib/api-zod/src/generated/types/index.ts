@@ -6,4 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./analyzeSeoRequest";
+export * from "./errorResponse";
+export * from "./facebookPreview";
+export * from "./googlePreview";
 export * from "./healthStatus";
+export * from "./seoAnalysisResult";
+export * from "./seoAnalysisResultRawTags";
+export * from "./seoCategory";
+export * from "./seoTag";
+export * from "./seoTagStatus";
+export * from "./twitterPreview";

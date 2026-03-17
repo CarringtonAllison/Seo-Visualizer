@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: seo
+    description: SEO analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /seo/analyze:
+    post:
+      operationId: analyzeSeo
+      tags: [seo]
+      summary: Analyze SEO meta tags
+      description: Parses provided HTML and analyzes its SEO meta tags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeSeoRequest"
+      responses:
+        "200":
+          description: SEO analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeoAnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +65,152 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+    AnalyzeSeoRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          description: The URL that was fetched (for display/canonical purposes)
+        html:
+          type: string
+          description: The raw HTML content to analyze
+      required:
+        - url
+        - html
+    SeoTag:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+        status:
+          type: string
+          enum: [good, warning, missing, info]
+        feedback:
+          type: string
+        characterCount:
+          type: integer
+        minLength:
+          type: integer
+        maxLength:
+          type: integer
+      required:
+        - name
+        - value
+        - status
+        - feedback
+    SeoCategory:
+      type: object
+      properties:
+        name:
+          type: string
+        score:
+          type: integer
+        maxScore:
+          type: integer
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeoTag"
+      required:
+        - name
+        - score
+        - maxScore
+        - tags
+    GooglePreview:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        faviconUrl:
+          type: string
+      required:
+        - title
+        - description
+        - url
+    TwitterPreview:
+      type: object
+      properties:
+        cardType:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        siteName:
+          type: string
+        creatorHandle:
+          type: string
+      required:
+        - cardType
+        - title
+        - description
+    FacebookPreview:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        siteName:
+          type: string
+        url:
+          type: string
+      required:
+        - title
+        - description
+        - url
+    SeoAnalysisResult:
+      type: object
+      properties:
+        url:
+          type: string
+        fetchedAt:
+          type: string
+        overallScore:
+          type: integer
+        maxScore:
+          type: integer
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeoCategory"
+        googlePreview:
+          $ref: "#/components/schemas/GooglePreview"
+        twitterPreview:
+          $ref: "#/components/schemas/TwitterPreview"
+        facebookPreview:
+          $ref: "#/components/schemas/FacebookPreview"
+        rawTags:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - url
+        - fetchedAt
+        - overallScore
+        - maxScore
+        - categories
+        - googlePreview
+        - twitterPreview
+        - facebookPreview
+        - rawTags

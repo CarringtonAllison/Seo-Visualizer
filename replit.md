@@ -4,6 +4,14 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+## Artifacts
+
+### `artifacts/seo-analyzer` — SEO Meta Tag Analyzer (React + Vite, previewPath: `/`)
+- Frontend fetches HTML client-side via the allorigins.win CORS proxy, sends `{url, html}` to the backend
+- Backend parses HTML with `node-html-parser`, analyzes SEO tags across 4 categories (Basic SEO, Open Graph, Twitter Cards, Technical), returns scored results
+- Visual previews: Google Search, Twitter Card, Facebook/LinkedIn
+- Score ring component with color-coded ring (green/amber/red)
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces

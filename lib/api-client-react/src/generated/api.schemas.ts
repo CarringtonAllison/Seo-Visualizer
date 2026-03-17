@@ -8,3 +8,79 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+  message: string;
+}
+
+export interface AnalyzeSeoRequest {
+  /** The URL that was fetched (for display/canonical purposes) */
+  url: string;
+  /** The raw HTML content to analyze */
+  html: string;
+}
+
+export type SeoTagStatus = (typeof SeoTagStatus)[keyof typeof SeoTagStatus];
+
+export const SeoTagStatus = {
+  good: "good",
+  warning: "warning",
+  missing: "missing",
+  info: "info",
+} as const;
+
+export interface SeoTag {
+  name: string;
+  value: string;
+  status: SeoTagStatus;
+  feedback: string;
+  characterCount?: number;
+  minLength?: number;
+  maxLength?: number;
+}
+
+export interface SeoCategory {
+  name: string;
+  score: number;
+  maxScore: number;
+  tags: SeoTag[];
+}
+
+export interface GooglePreview {
+  title: string;
+  description: string;
+  url: string;
+  faviconUrl?: string;
+}
+
+export interface TwitterPreview {
+  cardType: string;
+  title: string;
+  description: string;
+  imageUrl?: string;
+  siteName?: string;
+  creatorHandle?: string;
+}
+
+export interface FacebookPreview {
+  title: string;
+  description: string;
+  imageUrl?: string;
+  siteName?: string;
+  url: string;
+}
+
+export type SeoAnalysisResultRawTags = { [key: string]: string };
+
+export interface SeoAnalysisResult {
+  url: string;
+  fetchedAt: string;
+  overallScore: number;
+  maxScore: number;
+  categories: SeoCategory[];
+  googlePreview: GooglePreview;
+  twitterPreview: TwitterPreview;
+  facebookPreview: FacebookPreview;
+  rawTags: SeoAnalysisResultRawTags;
+}

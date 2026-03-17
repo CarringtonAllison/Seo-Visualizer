@@ -1,0 +1,14 @@
+packages:
+  "framer-motion": "Smooth page transitions, progress ring, and UI animations"
+  "@hookform/resolvers": "Zod validation for the URL input form"
+  "react-hook-form": "Form state management"
+  "zod": "Schema validation for forms"
+
+images:
+  - path: "artifacts/seo-analyzer/public/images/hero-bg.png"
+    description: "Abstract soft geometric background in light professional blues and soft grays, bright and clean, tech SaaS aesthetic, smooth gradients"
+    aspect_ratio: "16:9"
+
+notes:
+  - using @workspace/api-client-react for TanStack Query hooks generated via Orval
+  - expecting the backend to implement POST /api/seo/analyze

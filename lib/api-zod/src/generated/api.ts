@@ -14,3 +14,61 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Parses provided HTML and analyzes its SEO meta tags
+ * @summary Analyze SEO meta tags
+ */
+export const AnalyzeSeoBody = zod.object({
+  url: zod
+    .string()
+    .describe("The URL that was fetched (for display\/canonical purposes)"),
+  html: zod.string().describe("The raw HTML content to analyze"),
+});
+
+export const AnalyzeSeoResponse = zod.object({
+  url: zod.string(),
+  fetchedAt: zod.string(),
+  overallScore: zod.number(),
+  maxScore: zod.number(),
+  categories: zod.array(
+    zod.object({
+      name: zod.string(),
+      score: zod.number(),
+      maxScore: zod.number(),
+      tags: zod.array(
+        zod.object({
+          name: zod.string(),
+          value: zod.string(),
+          status: zod.enum(["good", "warning", "missing", "info"]),
+          feedback: zod.string(),
+          characterCount: zod.number().optional(),
+          minLength: zod.number().optional(),
+          maxLength: zod.number().optional(),
+        }),
+      ),
+    }),
+  ),
+  googlePreview: zod.object({
+    title: zod.string(),
+    description: zod.string(),
+    url: zod.string(),
+    faviconUrl: zod.string().optional(),
+  }),
+  twitterPreview: zod.object({
+    cardType: zod.string(),
+    title: zod.string(),
+    description: zod.string(),
+    imageUrl: zod.string().optional(),
+    siteName: zod.string().optional(),
+    creatorHandle: zod.string().optional(),
+  }),
+  facebookPreview: zod.object({
+    title: zod.string(),
+    description: zod.string(),
+    imageUrl: zod.string().optional(),
+    siteName: zod.string().optional(),
+    url: zod.string(),
+  }),
+  rawTags: zod.record(zod.string(), zod.string()),
+});

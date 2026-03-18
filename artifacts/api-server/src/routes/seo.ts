@@ -1,7 +1,11 @@
 import { Router, type IRouter } from "express";
 import { parse } from "node-html-parser";
+import http from "http";
+import https from "https";
 
 const router: IRouter = Router();
+
+const httpsAgent = new https.Agent({ rejectUnauthorized: false });
 
 interface SeoTag {
   name: string;
@@ -120,29 +124,119 @@ function normalizeUrl(inputUrl: string): string {
   return url;
 }
 
+function fetchUrl(urlStr: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const parsedUrl = new URL(urlStr);
+    const isHttps = parsedUrl.protocol === "https:";
+    const lib = isHttps ? https : http;
+    const options = {
+      hostname: parsedUrl.hostname,
+      path: parsedUrl.pathname + parsedUrl.search,
+      port: parsedUrl.port || (isHttps ? 443 : 80),
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      agent: isHttps ? httpsAgent : undefined,
+    };
+
+    let redirects = 0;
+
+    function doRequest(reqOptions: typeof options & { hostname: string; path: string }): void {
+      const req = lib.get(reqOptions, (res) => {
+        // Handle redirects
+        if (
+          res.statusCode &&
+          res.statusCode >= 300 &&
+          res.statusCode < 400 &&
+          res.headers.location &&
+          redirects < 5
+        ) {
+          redirects++;
+          res.resume();
+          const redirectUrl = new URL(res.headers.location, urlStr);
+          const redirectIsHttps = redirectUrl.protocol === "https:";
+          const redirectLib = redirectIsHttps ? https : http;
+          const redirectOptions = {
+            ...options,
+            hostname: redirectUrl.hostname,
+            path: redirectUrl.pathname + redirectUrl.search,
+            port: redirectUrl.port || (redirectIsHttps ? 443 : 80),
+            agent: redirectIsHttps ? httpsAgent : undefined,
+          };
+          // Change lib if needed
+          if (redirectIsHttps !== isHttps) {
+            const newReq = redirectLib.get(redirectOptions, (redirectRes) => {
+              handleResponse(redirectRes);
+            });
+            newReq.on("error", reject);
+            newReq.setTimeout(15000, () => { newReq.destroy(); reject(new Error("Timeout")); });
+            return;
+          }
+          doRequest(redirectOptions);
+          return;
+        }
+
+        if (res.statusCode && res.statusCode >= 400) {
+          res.resume();
+          reject(new Error(`HTTP ${res.statusCode}`));
+          return;
+        }
+
+        handleResponse(res);
+      });
+
+      req.on("error", reject);
+      req.setTimeout(15000, () => {
+        req.destroy();
+        reject(new Error("Request timed out"));
+      });
+    }
+
+    function handleResponse(res: http.IncomingMessage): void {
+      const chunks: Buffer[] = [];
+      res.on("data", (chunk: Buffer) => chunks.push(chunk));
+      res.on("end", () => {
+        const html = Buffer.concat(chunks).toString("utf-8");
+        resolve(html);
+      });
+      res.on("error", reject);
+    }
+
+    doRequest(options);
+  });
+}
+
 router.post("/analyze", async (req, res) => {
-  const { url: rawUrl, html: rawHtml } = req.body as { url?: string; html?: string };
+  const { url: rawUrl } = req.body as { url?: string };
 
   if (!rawUrl || typeof rawUrl !== "string" || rawUrl.trim() === "") {
     res.status(400).json({ error: "bad_request", message: "URL is required" });
     return;
   }
 
-  if (!rawHtml || typeof rawHtml !== "string" || rawHtml.trim() === "") {
-    res.status(400).json({ error: "bad_request", message: "HTML content is required" });
-    return;
-  }
-
   let url: string;
   try {
     url = normalizeUrl(rawUrl);
-    new URL(url); // validate
+    new URL(url);
   } catch {
     res.status(400).json({ error: "bad_request", message: "Invalid URL provided" });
     return;
   }
 
-  const html = rawHtml;
+  let html: string;
+  try {
+    html = await fetchUrl(url);
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Unknown error";
+    res.status(500).json({
+      error: "fetch_failed",
+      message: `Failed to fetch URL: ${msg}`,
+    });
+    return;
+  }
 
   const root = parse(html);
   const head = root.querySelector("head");
@@ -162,12 +256,10 @@ router.post("/analyze", async (req, res) => {
 
   const rawTags: Record<string, string> = {};
 
-  // Collect title
   const titleEl = head?.querySelector("title");
   const titleText = titleEl?.text?.trim();
   if (titleText) rawTags["title"] = titleText;
 
-  // Collect all meta tags
   const metaEls = head?.querySelectorAll("meta") ?? [];
   for (const el of metaEls) {
     const key = el.getAttribute("name") || el.getAttribute("property") || el.getAttribute("http-equiv");
@@ -175,7 +267,6 @@ router.post("/analyze", async (req, res) => {
     if (key && value) rawTags[key] = value;
   }
 
-  // Also collect canonical
   const canonicalHref = getLink("canonical");
   if (canonicalHref) rawTags["canonical"] = canonicalHref;
 
@@ -430,12 +521,14 @@ router.post("/analyze", async (req, res) => {
     160
   );
   const googleUrl = canonicalHref || url;
-  const faviconUrl = getLink("icon") || getLink("shortcut icon") || `${parsedUrl.origin}/favicon.ico`;
+  const faviconUrl =
+    getLink("icon") || getLink("shortcut icon") || `${parsedUrl.origin}/favicon.ico`;
 
   const twitterPreviewTitle = twitterTitle || ogTitle || titleText || "";
   const twitterPreviewDesc = twitterDesc || ogDesc || getMeta("description") || "";
   const twitterPreviewImage = twitterImage || ogImage || "";
-  const twitterSiteName = getMeta("twitter:site") || getMeta("og:site_name") || parsedUrl.hostname;
+  const twitterSiteName =
+    getMeta("twitter:site") || getMeta("og:site_name") || parsedUrl.hostname;
   const twitterCreator = getMeta("twitter:creator") || "";
 
   const fbTitle = ogTitle || titleText || "";

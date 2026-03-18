@@ -15,10 +15,8 @@ export interface ErrorResponse {
 }
 
 export interface AnalyzeSeoRequest {
-  /** The URL that was fetched (for display/canonical purposes) */
+  /** The URL to analyze */
   url: string;
-  /** The raw HTML content to analyze */
-  html: string;
 }
 
 export type SeoTagStatus = (typeof SeoTagStatus)[keyof typeof SeoTagStatus];

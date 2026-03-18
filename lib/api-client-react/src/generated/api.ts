@@ -109,7 +109,7 @@ export function useHealthCheck<
 }
 
 /**
- * Parses provided HTML and analyzes its SEO meta tags
+ * Fetches HTML from a URL and analyzes its SEO meta tags
  * @summary Analyze SEO meta tags
  */
 export const getAnalyzeSeoUrl = () => {

@@ -30,7 +30,7 @@ paths:
       operationId: analyzeSeo
       tags: [seo]
       summary: Analyze SEO meta tags
-      description: Parses provided HTML and analyzes its SEO meta tags
+      description: Fetches HTML from a URL and analyzes its SEO meta tags
       requestBody:
         required: true
         content:
@@ -80,13 +80,9 @@ components:
       properties:
         url:
           type: string
-          description: The URL that was fetched (for display/canonical purposes)
-        html:
-          type: string
-          description: The raw HTML content to analyze
+          description: The URL to analyze
       required:
         - url
-        - html
     SeoTag:
       type: object
       properties:

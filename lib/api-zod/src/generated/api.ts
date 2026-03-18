@@ -16,14 +16,11 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Parses provided HTML and analyzes its SEO meta tags
+ * Fetches HTML from a URL and analyzes its SEO meta tags
  * @summary Analyze SEO meta tags
  */
 export const AnalyzeSeoBody = zod.object({
-  url: zod
-    .string()
-    .describe("The URL that was fetched (for display\/canonical purposes)"),
-  html: zod.string().describe("The raw HTML content to analyze"),
+  url: zod.string().describe("The URL to analyze"),
 });
 
 export const AnalyzeSeoResponse = zod.object({

@@ -44,24 +44,9 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-async function fetchHtmlViaProxy(url: string): Promise<string> {
-  const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
-  const response = await fetch(proxyUrl);
-  if (!response.ok) {
-    throw new Error(`Proxy request failed: ${response.status}`);
-  }
-  const data = await response.json() as { contents: string; status: { http_code: number } };
-  if (!data.contents) {
-    throw new Error("No content returned from proxy");
-  }
-  return data.contents;
-}
-
 export default function Home() {
   const { toast } = useToast();
   const [analyzedUrl, setAnalyzedUrl] = useState<string | null>(null);
-  const [fetchStatus, setFetchStatus] = useState<string>("");
-  
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { url: "" }
@@ -71,51 +56,27 @@ export default function Home() {
     mutation: {
       onSuccess: (data) => {
         setAnalyzedUrl(data.url);
-        setFetchStatus("");
         toast({
           title: "Analysis Complete",
           description: `Successfully analyzed ${data.url}`,
         });
       },
       onError: (error) => {
-        setFetchStatus("");
         toast({
           variant: "destructive",
           title: "Analysis Failed",
-          description: (error as Error).message || "Could not analyze the provided URL. Please try again.",
+          description: (error as Error).message || "Could not fetch or analyze the provided URL. Please try again.",
         });
       }
     }
   });
 
-  const [isFetchingHtml, setIsFetchingHtml] = useState(false);
-
-  const onSubmit = async (values: FormValues) => {
-    const url = values.url;
-    setIsFetchingHtml(true);
-    setFetchStatus("Fetching page HTML...");
-    
-    let html: string;
-    try {
-      html = await fetchHtmlViaProxy(url);
-    } catch (err) {
-      setIsFetchingHtml(false);
-      setFetchStatus("");
-      toast({
-        variant: "destructive",
-        title: "Could Not Fetch URL",
-        description: `Failed to fetch the page. Please check the URL and try again. Some sites block external access.`,
-      });
-      return;
-    }
-    
-    setIsFetchingHtml(false);
-    setFetchStatus("Analyzing meta tags...");
-    analyzeMutation.mutate({ data: { url, html } });
+  const onSubmit = (values: FormValues) => {
+    analyzeMutation.mutate({ data: { url: values.url } });
   };
 
   const data = analyzeMutation.data;
-  const isPending = analyzeMutation.isPending || isFetchingHtml;
+  const isPending = analyzeMutation.isPending;
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -216,7 +177,7 @@ export default function Home() {
               </div>
               <h2 className="text-2xl font-display font-semibold text-slate-800 mb-2">Analyzing your website...</h2>
               <p className="text-slate-500 max-w-md text-center">
-                {fetchStatus || "Fetching HTML, parsing meta tags, and calculating your overall SEO score."}
+                {"Fetching HTML, parsing meta tags, and calculating your overall SEO score."}
               </p>
             </motion.div>
           )}

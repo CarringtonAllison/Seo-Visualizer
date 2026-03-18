@@ -8,25 +8,25 @@ import type {
 
 export function GoogleSearchPreview({ preview }: { preview: GooglePreview }) {
   return (
-    <Card className="p-5 bg-white border border-border/50 shadow-sm hover-elevate">
-      <div className="flex items-center gap-3 mb-3">
+    <Card className="p-3 sm:p-5 bg-white border border-border/50 shadow-sm hover-elevate">
+      <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
         {preview.faviconUrl ? (
-          <img src={preview.faviconUrl} alt="favicon" className="w-7 h-7 rounded-full bg-slate-100 p-1" />
+          <img src={preview.faviconUrl} alt="favicon" className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-100 p-1 shrink-0" />
         ) : (
-          <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center">
-            <Globe className="w-4 h-4 text-slate-400" />
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
+            <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
           </div>
         )}
-        <div className="flex flex-col">
-          <span className="text-sm text-[#202124]">{preview.title || "Website Title"}</span>
-          <span className="text-[12px] text-[#4d5156] truncate max-w-[280px] sm:max-w-md">{preview.url || "https://example.com"}</span>
+        <div className="flex flex-col min-w-0">
+          <span className="text-xs sm:text-sm text-[#202124] truncate">{preview.title || "Website Title"}</span>
+          <span className="text-[11px] sm:text-[12px] text-[#4d5156] truncate">{preview.url || "https://example.com"}</span>
         </div>
       </div>
       <div className="flex flex-col">
-        <a href="#" className="text-xl text-[#1a0dab] font-medium hover:underline mb-1 truncate block">
+        <a href="#" className="text-base sm:text-xl text-[#1a0dab] font-medium hover:underline mb-1 truncate block">
           {preview.title || "Your Page Title Looks Like This"}
         </a>
-        <p className="text-[#4d5156] text-sm leading-snug line-clamp-2">
+        <p className="text-[#4d5156] text-xs sm:text-sm leading-snug line-clamp-2">
           {preview.description || "Your page description will appear here. It should be compelling and accurately describe the content on your page to encourage clicks from searchers."}
         </p>
       </div>

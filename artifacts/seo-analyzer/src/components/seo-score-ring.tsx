@@ -14,6 +14,7 @@ export function SeoScoreRing({ score, maxScore = 100, className }: SeoScoreRingP
   const normalizedRadius = radius - strokeWidth / 2;
   const circumference = normalizedRadius * 2 * Math.PI;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
+  const viewBox = `0 0 ${radius * 2} ${radius * 2}`;
 
   let colorClass = "text-emerald-500";
   let dropShadowColor = "drop-shadow-[0_0_8px_rgba(16,185,129,0.4)]";
@@ -27,8 +28,8 @@ export function SeoScoreRing({ score, maxScore = 100, className }: SeoScoreRingP
   }
 
   return (
-    <div className={clsx("relative inline-flex items-center justify-center", className)}>
-      <svg height={radius * 2} width={radius * 2} className="transform -rotate-90">
+    <div className={clsx("relative inline-flex items-center justify-center w-28 h-28 sm:w-36 sm:h-36", className)}>
+      <svg viewBox={viewBox} className="w-full h-full transform -rotate-90">
         <circle
           stroke="currentColor"
           fill="transparent"
@@ -54,10 +55,10 @@ export function SeoScoreRing({ score, maxScore = 100, className }: SeoScoreRingP
         />
       </svg>
       <div className="absolute flex flex-col items-center justify-center text-center">
-        <span className="text-5xl font-display font-extrabold text-foreground tracking-tighter">
+        <span className="text-3xl sm:text-5xl font-display font-extrabold text-foreground tracking-tighter">
           {score}
         </span>
-        <span className="text-sm font-medium text-muted-foreground uppercase tracking-widest mt-1">
+        <span className="text-[10px] sm:text-sm font-medium text-muted-foreground uppercase tracking-widest mt-0.5 sm:mt-1">
           Score
         </span>
       </div>
